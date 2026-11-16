@@ -1,0 +1,81 @@
+# ─────────────────────────────────────────
+#  Linux System Files
+# ─────────────────────────────────────────
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+nohup.out
+
+# ─────────────────────────────────────────
+#  VSCodium / VSCode
+# ─────────────────────────────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+*.code-workspace
+.history/
+*.vsix
+
+# ─────────────────────────────────────────
+#  Environment / Secrets
+# ─────────────────────────────────────────
+.env
+.env.*
+*.local
+*.pem
+*.key
+
+# ─────────────────────────────────────────
+#  Python
+# ─────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# ─────────────────────────────────────────
+#  ML Artifacts
+# ─────────────────────────────────────────
+ml_pipeline/models/*.onnx
+ml_pipeline/data/
+*.h5
+*.pkl
+
+# ─────────────────────────────────────────
+#  Docker
+# ─────────────────────────────────────────
+.docker/
+
+# ─────────────────────────────────────────
+#  IDE / OS
+# ─────────────────────────────────────────
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ─────────────────────────────────────────
+#  PCAPs (large binary files)
+# ─────────────────────────────────────────
+simulation/pcaps/*.pcap
+simulation/pcaps/*.pcapng
+!simulation/pcaps/.gitkeep
+
+# ─────────────────────────────────────────
+#  Misc
+# ─────────────────────────────────────────
+*.pdf
+/.scratch

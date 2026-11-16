@@ -1,0 +1,42 @@
+# ─────────────────────────────────────────────────────────────
+#  NetSnitch — Main Configuration
+# ─────────────────────────────────────────────────────────────
+
+sensor:
+  mode: inline                 # "inline" (routing gateway) or "passive" (tap/span)
+  interface: auto              # "auto" = WAN interface discovered at startup
+  bpf_filter: ""               # Optional BPF filter (e.g., "tcp port 80")
+  flow_idle_timeout: 120       # Seconds before an idle flow expires
+  flow_active_timeout: 1800    # Max lifetime of an active flow
+
+network:
+  wan_subnet: 172.28.10.0/24   # Untrusted segment (attacker side)
+  lan_subnet: 172.28.20.0/24   # Protected segment (victim side)
+  mgmt_subnet: 172.28.30.0/24  # Telemetry / management plane
+
+redis:
+  url: redis://redis:6379/0
+  stream_key: netsnitch:flows  # Redis Stream key for flow feature vectors
+  max_stream_len: 100000       # Trim stream to this length
+
+inference:
+  enable_fast_path: true       # Stage 1: static rule/heuristic checks
+  enable_supervised: true      # Stage 2: ONNX supervised model
+  enable_unsupervised: true    # Stage 3: ONNX anomaly detection
+  supervised_model: ml_pipeline/models/supervised_flow.onnx
+  anomaly_model: ml_pipeline/models/anomaly_flow.onnx
+  confidence_threshold: 0.85   # Minimum confidence for active mitigation
+
+response:
+  enable_blocking: false       # Set true to enable nftables enforcement
+  block_duration: 300          # Auto-expire block after N seconds
+  whitelist:                   # Addresses that must never be blocked
+    - 127.0.0.1
+    - 172.28.10.2              # Sensor WAN address
+    - 172.28.20.0/24           # Protected segment
+    - 172.28.30.0/24           # Management plane
+
+telemetry:
+  prometheus_port: 9090
+  log_format: ecs              # "ecs" for Elastic Common Schema, "plain" for human-readable
+  log_level: INFO

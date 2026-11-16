@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────
+#  NetSnitch — Sensor Container
+#  Python 3.11 + libpcap + nftables + ML runtime
+# ─────────────────────────────────────────────────────────────
+FROM python:3.11-slim AS base
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpcap-dev \
+        gcc \
+        g++ \
+        iproute2 \
+        tcpdump \
+        tcpreplay \
+        nftables \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Stream Python output straight to `docker logs` instead of buffering it
+ENV PYTHONUNBUFFERED=1
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Maps multi-homed interfaces (WAN/LAN) by IP before launching the sensor
+COPY scripts/sensor-entrypoint.sh /usr/local/bin/sensor-entrypoint
+RUN chmod +x /usr/local/bin/sensor-entrypoint
+
+# In development, source is bind-mounted via compose volumes.
+# For production image builds, uncomment the lines below:
+# COPY src/ src/
+# COPY configs/ configs/
+
+EXPOSE 9090
+
+ENTRYPOINT ["sensor-entrypoint"]
+CMD ["python", "-m", "src.main"]

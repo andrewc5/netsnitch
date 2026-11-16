@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────
+#  NetSnitch — Attacker Container
+#  Lightweight offensive toolkit for lab simulations
+# ─────────────────────────────────────────────────────────────
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        nmap \
+        hping3 \
+        tcpreplay \
+        curl \
+        wget \
+        netcat-openbsd \
+        iputils-ping \
+        iproute2 \
+        traceroute \
+        dnsutils \
+        python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /tools
+
+# Keep the container alive for interactive use.
+# compose.yaml overrides this to install the route via the sensor first.
+CMD ["sleep", "infinity"]

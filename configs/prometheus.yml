@@ -1,0 +1,12 @@
+# NetSnitch — Prometheus Scrape Configuration
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "netsnitch-sensor"
+    static_configs:
+      - targets: ["sensor:9090"]
+        labels:
+          instance: "sensor"

@@ -1,0 +1,166 @@
+# ─────────────────────────────────────────────────────────────
+#  NetSnitch — Lab Testbed (Inline Gateway Topology)
+#
+#    attacker ──[attack-net]── sensor ──[victim-net]── victim
+#                                │
+#                           [mgmt-net]
+#                                │
+#                  redis · prometheus · grafana
+#
+#  The sensor is the only router between the attack and victim
+#  segments, so every packet between them is forwarded (and can
+#  be inspected or dropped) by the sensor.
+#
+#  Usage:  make up          (start all services)
+#          make smoke-test  (validate the environment)
+#          make attack-sim  (run attack simulations)
+# ─────────────────────────────────────────────────────────────
+
+services:
+  # ── Sensor (Inline IDS/IPS Gateway) ─────────────────────
+  sensor:
+    build:
+      context: .
+      dockerfile: Dockerfile.sensor
+    container_name: netsnitch-sensor
+    restart: unless-stopped
+    cap_add:
+      - NET_RAW               # packet capture
+      - NET_ADMIN             # nftables enforcement
+    sysctls:
+      net.ipv4.ip_forward: 1  # route between attack-net and victim-net
+    networks:
+      attack-net:
+        ipv4_address: 172.28.10.2
+      victim-net:
+        ipv4_address: 172.28.20.2
+      mgmt-net: {}
+    ports:
+      - "127.0.0.1:9090:9090"   # Prometheus metrics endpoint
+    depends_on:
+      - redis
+    volumes:
+      - ./src:/app/src:ro
+      - ./configs:/app/configs:ro
+      - ./simulation/pcaps:/app/pcaps:ro
+    environment:
+      # Interface names are discovered at startup from these IPs,
+      # because Docker does not guarantee eth0/eth1/eth2 ordering.
+      - NETSNITCH_WAN_IP=172.28.10.2
+      - NETSNITCH_LAN_IP=172.28.20.2
+      - NETSNITCH_REDIS_URL=redis://redis:6379/0
+      - NETSNITCH_LOG_LEVEL=INFO
+
+  # ── Victim (Protected Service) ──────────────────────────
+  victim:
+    image: nginx:alpine
+    container_name: netsnitch-victim
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN             # required to install the static route
+    networks:
+      victim-net:
+        ipv4_address: 172.28.20.10
+    # Return traffic to the attack segment must go back through the sensor.
+    command:
+      - sh
+      - -c
+      - "ip route replace 172.28.10.0/24 via 172.28.20.2 && exec nginx -g 'daemon off;'"
+
+  # ── Attacker (Offensive Toolkit) ────────────────────────
+  attacker:
+    build:
+      context: .
+      dockerfile: simulation/Dockerfile.attacker
+    container_name: netsnitch-attacker
+    restart: unless-stopped
+    cap_add:
+      - NET_RAW               # raw sockets for nmap -sS / hping3
+      - NET_ADMIN             # required to install the static route
+    networks:
+      attack-net:
+        ipv4_address: 172.28.10.10
+    # Docker DNS only resolves names on shared networks; the attacker
+    # does not share a network with the victim, so pin the name here.
+    extra_hosts:
+      - "victim:172.28.20.10"
+    # Reach the protected segment via the sensor.
+    command:
+      - sh
+      - -c
+      - "ip route replace 172.28.20.0/24 via 172.28.10.2 && exec sleep infinity"
+    depends_on:
+      - victim
+      - sensor
+
+  # ── Redis (Stream Queue) ────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: netsnitch-redis
+    restart: unless-stopped
+    networks:
+      - mgmt-net
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
+
+  # ── Prometheus (Metrics) ────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: netsnitch-prometheus
+    restart: unless-stopped
+    networks:
+      - mgmt-net
+    ports:
+      - "127.0.0.1:9091:9090"
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  # ── Grafana (Dashboards) ────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: netsnitch-grafana
+    restart: unless-stopped
+    networks:
+      - mgmt-net
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=netsnitch
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  grafana-data:
+
+networks:
+  # Untrusted segment. Internal: no internet access and no route via the host,
+  # so the attacker can only reach the victim through the sensor.
+  attack-net:
+    name: netsnitch-attack-net
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
+
+  # Protected segment. Internal for the same reasons.
+  victim-net:
+    name: netsnitch-victim-net
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.20.0/24
+
+  # Out-of-band management plane for the telemetry stack.
+  mgmt-net:
+    name: netsnitch-mgmt-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.30.0/24

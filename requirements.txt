@@ -1,0 +1,21 @@
+# NetSnitch — Python Dependencies
+# ─────────────────────────────────────────
+
+# Packet ingestion & flow aggregation
+nfstream>=6.5.3
+
+# ML inference engine
+onnxruntime>=1.16.0
+
+# Feature processing
+numpy>=1.26.0
+polars>=0.20.0
+
+# Message queue
+redis>=5.0.0
+
+# Observability
+prometheus_client>=0.20.0
+
+# Configuration
+pyyaml>=6.0.1
