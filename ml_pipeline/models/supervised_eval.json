@@ -1,0 +1,138 @@
+{
+  "model_type": "LGBMClassifier",
+  "num_features": 20,
+  "feature_names": [
+    "protocol",
+    "flow_duration_ms",
+    "fwd_packets",
+    "bwd_packets",
+    "fwd_bytes",
+    "bwd_bytes",
+    "fwd_pkt_len_max",
+    "fwd_pkt_len_min",
+    "fwd_pkt_len_mean",
+    "bwd_pkt_len_max",
+    "bwd_pkt_len_mean",
+    "flow_bytes_per_sec",
+    "flow_pkts_per_sec",
+    "flow_iat_mean_ms",
+    "flow_iat_std_ms",
+    "flow_iat_max_ms",
+    "syn_flag_cnt",
+    "ack_flag_cnt",
+    "rst_flag_cnt",
+    "fin_flag_cnt"
+  ],
+  "class_names": [
+    "Benign",
+    "DoS_DDoS",
+    "BruteForce",
+    "PortScan_Infiltration",
+    "WebAttack",
+    "Bot"
+  ],
+  "best_iteration": 195,
+  "test_accuracy": 1.0,
+  "test_macro_f1": 1.0,
+  "classification_report": {
+    "Benign": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 990.0
+    },
+    "DoS_DDoS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 324.0
+    },
+    "BruteForce": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 144.0
+    },
+    "PortScan_Infiltration": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 180.0
+    },
+    "WebAttack": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 90.0
+    },
+    "Bot": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 72.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1800.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1800.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      990,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      324,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      144,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      180,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      90,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      72
+    ]
+  ]
+}

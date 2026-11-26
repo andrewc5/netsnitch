@@ -7,10 +7,11 @@
         shell-sensor shell-attacker shell-victim \
         smoke-test trace capture \
         attack-sim attack-portscan attack-syn-flood attack-http-flood \
-        replay
+        replay test ml-setup ml-demo
 
 # Sources the sensor's discovered interface names inside the container
 SENSOR_NET_ENV := . /run/netsnitch/net.env
+PYTHON := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 # ── Core ────────────────────────────────────────────────────
 
@@ -98,3 +99,18 @@ replay: ## Replay PCAP files on the sensor's capture interface
 		else \
 			echo "No PCAP files found in simulation/pcaps/."; \
 		fi'
+
+# ── Tests & ML Pipeline ─────────────────────────────────────
+
+ml-setup: ## Create .venv and install ML training dependencies
+	python3 -m venv .venv
+	.venv/bin/pip install --upgrade pip
+	.venv/bin/pip install -r ml_pipeline/requirements.txt
+
+test: ## Run unit tests
+	$(PYTHON) -m unittest discover -s tests -v
+
+ml-demo: ## Run full ML pipeline on synthetic data (run 'make ml-setup' first)
+	$(PYTHON) -m ml_pipeline.preprocess --synthetic --output ml_pipeline/data
+	$(PYTHON) -m ml_pipeline.train_supervised --data-dir ml_pipeline/data --output ml_pipeline/models/supervised_flow.onnx
+	$(PYTHON) -m ml_pipeline.train_anomaly --data-dir ml_pipeline/data --output ml_pipeline/models/anomaly_flow.onnx

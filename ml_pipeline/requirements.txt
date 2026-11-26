@@ -1,0 +1,14 @@
+# NetSnitch — Offline ML Training Dependencies
+# ─────────────────────────────────────────────
+# Kept separate from ../requirements.txt so the live sensor image stays lean
+# (it only needs onnxruntime, numpy, and polars for inference).
+
+numpy>=1.26.0
+polars>=0.20.0
+scikit-learn>=1.4.0
+lightgbm>=4.3.0
+onnxmltools>=1.12.0
+skl2onnx>=1.16.0
+onnx>=1.15.0
+onnxruntime>=1.16.0
+pyyaml>=6.0.1

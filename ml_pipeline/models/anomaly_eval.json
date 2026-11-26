@@ -1,0 +1,32 @@
+{
+  "model_type": "Pipeline(StandardScaler, IsolationForest)",
+  "num_features": 20,
+  "feature_names": [
+    "protocol",
+    "flow_duration_ms",
+    "fwd_packets",
+    "bwd_packets",
+    "fwd_bytes",
+    "bwd_bytes",
+    "fwd_pkt_len_max",
+    "fwd_pkt_len_min",
+    "fwd_pkt_len_mean",
+    "bwd_pkt_len_max",
+    "bwd_pkt_len_mean",
+    "flow_bytes_per_sec",
+    "flow_pkts_per_sec",
+    "flow_iat_mean_ms",
+    "flow_iat_std_ms",
+    "flow_iat_max_ms",
+    "syn_flag_cnt",
+    "ack_flag_cnt",
+    "rst_flag_cnt",
+    "fin_flag_cnt"
+  ],
+  "train_benign_samples": 4620,
+  "contamination": 0.02,
+  "test_roc_auc": 0.8684885895997007,
+  "test_pr_auc": 0.8570217355387892,
+  "benign_score_mean": -0.1185708894837588,
+  "attack_score_mean": -0.024424856637408374
+}

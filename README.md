@@ -201,15 +201,15 @@ flowchart LR
   - [x] Inline gateway topology: segmented attack/victim networks routed through the sensor
   - [x] Makefile automation and an end-to-end smoke test (routing, TTL and capture checks)
   - [x] Attack simulation targets (port scan, SYN flood, HTTP flood)
-- [ ] **Phase 1: Feature Definition & Model Pipeline**
-  - [ ] Select 15–20 features from the CIC-IDS2018 dataset that can be computed in real time with NFStream
-  - [ ] `ml_pipeline/preprocess.py`: dataset cleaning and feature alignment
-  - [ ] `ml_pipeline/train_supervised.py`: LightGBM classifier → `supervised_flow.onnx`
-  - [ ] Isolation Forest anomaly model → `anomaly_flow.onnx`
-- [ ] **Phase 2: Packet Ingestion & Flow Feature Engine**
-  - [ ] `src/ingester/capture.py`: NFStream live capture
-  - [ ] `src/features/temporal.py` and `src/features/payload_heuristics.py`
-  - [ ] Publish feature vectors to Redis Streams
+- [x] **Phase 1: Feature Definition & Model Pipeline**
+  - [x] Select 20 features from the CIC-IDS2018 dataset that can be computed in real time with NFStream (`src/features/schema.py`)
+  - [x] `ml_pipeline/preprocess.py`: dataset cleaning, unit alignment, and synthetic demo generator
+  - [x] `ml_pipeline/train_supervised.py`: LightGBM classifier → `supervised_flow.onnx`
+  - [x] `ml_pipeline/train_anomaly.py`: Isolation Forest anomaly model → `anomaly_flow.onnx`
+- [x] **Phase 2: Packet Ingestion & Flow Feature Engine**
+  - [x] `src/ingester/capture.py`: NFStream live capture & Redis Streams producer
+  - [x] `src/features/temporal.py` and `src/features/payload_heuristics.py`
+  - [x] Publish canonical 20-feature vectors and heuristics to Redis Streams (`netsnitch:flows`)
 - [ ] **Phase 3: Detection, Response & Telemetry**
   - [ ] `src/engine/fast_path.py`: rule-based heuristics
   - [ ] `src/engine/ml_inference.py`: ONNX Runtime inference
