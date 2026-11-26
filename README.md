@@ -5,7 +5,7 @@
 NetSnitch captures live network traffic and groups packets into two-way, stateful flows. It computes behavioural heuristics per flow, then runs each flow through a three-stage detection pipeline: static rules, a supervised classifier and an unsupervised anomaly detector. When a threat is detected with high confidence, the IP is blocked in the kernel through `nftables` and the block expires automatically. Every decision goes out as an Elastic Common Schema (ECS) log line and as Prometheus metrics.
 
 > [!NOTE]
-> **Project status: Phase 0 complete (containerised testbed).** The detection pipeline is under active development. See the [Roadmap](#roadmap) for progress.
+> **Project status: Phases 0–2 complete (inline testbed, ONNX model pipeline, and live NFStream → Redis Streams ingestion).** Phase 3 (detection engine, `nftables` mitigation, and telemetry) is up next. See the [Roadmap](#roadmap) for progress.
 
 ---
 
