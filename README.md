@@ -5,7 +5,7 @@
 NetSnitch captures live network traffic and groups packets into two-way, stateful flows. It computes behavioural heuristics per flow, then runs each flow through a three-stage detection pipeline: static rules, a supervised classifier and an unsupervised anomaly detector. When a threat is detected with high confidence, the IP is blocked in the kernel through `nftables` and the block expires automatically. Every decision goes out as an Elastic Common Schema (ECS) log line and as Prometheus metrics.
 
 > [!NOTE]
-> **Project status: Phases 0–2 complete (inline testbed, ONNX model pipeline, and live NFStream → Redis Streams ingestion).** Phase 3 (detection engine, `nftables` mitigation, and telemetry) is up next. See the [Roadmap](#roadmap) for progress.
+> **Project status: Phases 0–3 complete (inline testbed, ONNX pipeline, live NFStream → Redis ingestion, 3-stage detection engine, `nftables` IPS, ECS logs, and Prometheus metrics).** Phase 4 (Grafana dashboards, benchmarks, and CI) is up next. See the [Roadmap](#roadmap) for progress.
 
 ---
 
@@ -210,11 +210,11 @@ flowchart LR
   - [x] `src/ingester/capture.py`: NFStream live capture & Redis Streams producer
   - [x] `src/features/temporal.py` and `src/features/payload_heuristics.py`
   - [x] Publish canonical 20-feature vectors and heuristics to Redis Streams (`netsnitch:flows`)
-- [ ] **Phase 3: Detection, Response & Telemetry**
-  - [ ] `src/engine/fast_path.py`: rule-based heuristics
-  - [ ] `src/engine/ml_inference.py`: ONNX Runtime inference
-  - [ ] `src/response/`: nftables dynamic blocking with TTLs
-  - [ ] `src/telemetry/`: ECS logger and Prometheus exporter
+- [x] **Phase 3: Detection, Response & Telemetry**
+  - [x] `src/engine/fast_path.py`: rule-based heuristics
+  - [x] `src/engine/ml_inference.py` & `src/engine/consumer.py`: ONNX Runtime inference + Redis Streams consumer
+  - [x] `src/response/nftables.py`: `nftables` dynamic blocking with TTLs & whitelist protection
+  - [x] `src/telemetry/ecs_logger.py` & `src/telemetry/metrics.py`: ECS logger and Prometheus exporter (`:9090`)
 - [ ] **Phase 4: Integration, Evaluation & Dashboards**
   - [ ] End-to-end attack detection in the testbed
   - [ ] Pre-built Grafana dashboards

@@ -42,6 +42,7 @@ services:
     volumes:
       - ./src:/app/src:ro
       - ./configs:/app/configs:ro
+      - ./ml_pipeline/models:/app/ml_pipeline/models:ro
       - ./simulation/pcaps:/app/pcaps:ro
     environment:
       # Interface names are discovered at startup from these IPs,

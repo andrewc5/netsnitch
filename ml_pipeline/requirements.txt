@@ -12,3 +12,4 @@ skl2onnx>=1.16.0
 onnx>=1.15.0
 onnxruntime>=1.16.0
 pyyaml>=6.0.1
+prometheus-client>=0.20.0

@@ -1,7 +1,8 @@
 """NetSnitch — Main entry point.
 
-Validates runtime dependencies and gateway configuration, then starts
-the NFStream packet ingester -> feature extractor -> Redis Streams pipeline.
+Validates runtime dependencies and gateway configuration, starts the Prometheus
+metrics server, launches the Redis Streams detection/mitigation consumer, and
+runs the NFStream packet ingester.
 """
 
 from __future__ import annotations
@@ -11,9 +12,15 @@ import logging
 import os
 import signal
 import sys
+import threading
 
 from src.config import load_config
+from src.engine.consumer import FlowConsumer
+from src.engine.ml_inference import HybridDetectionEngine
 from src.ingester.capture import FlowIngester
+from src.response.nftables import NftablesBlocker
+from src.telemetry.ecs_logger import ECSLogger
+from src.telemetry.metrics import MetricsExporter
 
 BANNER = r"""
  _   _       _    ____        _  _        _
@@ -114,6 +121,8 @@ def main() -> None:
     print(f"✓ Gateway interfaces: WAN={wan}  LAN={lan}")
     print(f"✓ Capture source:     {args.source or config.sensor.interface}")
     print(f"✓ Redis stream:       {config.redis.stream_key}")
+    print(f"✓ Active blocking:    {config.response.enable_blocking}")
+    print(f"✓ Prometheus port:    {config.telemetry.prometheus_port}")
 
     try:
         with open("/proc/sys/net/ipv4/ip_forward") as fh:
@@ -133,29 +142,35 @@ def main() -> None:
         sys.exit(0 if all_ok else 1)
 
     if not all_ok:
-        logger.error("Startup checks failed; cannot start ingestion pipeline.")
+        logger.error("Startup checks failed; cannot start pipeline.")
         sys.exit(1)
 
-    def _log_flow(metadata: dict, features: dict, heuristics: dict) -> None:
-        logger.info(
-            "Flow %s:%s -> %s:%s proto=%s dur=%.1fms pkts=%.0f/%.0f app=%s syn/ack=%.2f",
-            metadata["src_ip"],
-            metadata["src_port"],
-            metadata["dst_ip"],
-            metadata["dst_port"],
-            metadata["protocol"],
-            features["flow_duration_ms"],
-            features["fwd_packets"],
-            features["bwd_packets"],
-            metadata["application_name"],
-            heuristics["syn_ack_ratio"],
-        )
+    # ── Telemetry & IPS pipeline ──
+    metrics = MetricsExporter()
+    metrics.start_server(port=config.telemetry.prometheus_port)
 
-    ingester = FlowIngester(config=config, on_flow=_log_flow)
+    ecs_logger = ECSLogger(log_format=config.telemetry.log_format)
+    blocker = NftablesBlocker(config=config.response)
+    engine = HybridDetectionEngine(config=config.inference)
+    consumer = FlowConsumer(
+        config=config,
+        engine=engine,
+        blocker=blocker,
+        ecs_logger=ecs_logger,
+        metrics=metrics,
+    )
+
+    consumer_thread = threading.Thread(
+        target=consumer.run, name="detection-consumer", daemon=True
+    )
+    consumer_thread.start()
+
+    ingester = FlowIngester(config=config)
 
     def _handle_signal(signum: int, _frame: object) -> None:
-        logger.info("Received signal %s, shutting down ingester...", signum)
+        logger.info("Received signal %s, shutting down NetSnitch...", signum)
         ingester.stop()
+        consumer.stop()
 
     signal.signal(signal.SIGINT, _handle_signal)
     signal.signal(signal.SIGTERM, _handle_signal)
@@ -164,6 +179,9 @@ def main() -> None:
         ingester.run(source=args.source)
     except KeyboardInterrupt:
         ingester.stop()
+    finally:
+        consumer.stop()
+        consumer_thread.join(timeout=3.0)
 
 
 if __name__ == "__main__":
