@@ -5,7 +5,7 @@
 NetSnitch captures live network traffic and groups packets into two-way, stateful flows. It computes behavioural heuristics per flow, then runs each flow through a three-stage detection pipeline: static rules, a supervised classifier and an unsupervised anomaly detector. When a threat is detected with high confidence, the IP is blocked in the kernel through `nftables` and the block expires automatically. Every decision goes out as an Elastic Common Schema (ECS) log line and as Prometheus metrics.
 
 > [!NOTE]
-> **Project status: Phases 0–3 complete (inline testbed, ONNX pipeline, live NFStream → Redis ingestion, 3-stage detection engine, `nftables` IPS, ECS logs, and Prometheus metrics).** Phase 4 (Grafana dashboards, benchmarks, and CI) is up next. See the [Roadmap](#roadmap) for progress.
+> **Project status: Core pipeline complete (Phases 0–4).** Inline Docker testbed, ONNX model pipeline, NFStream → Redis Streams ingestion, 3-stage hybrid detection, `nftables` blocking, ECS logs, Prometheus/Grafana dashboards, benchmarks, and CI are all implemented. See the [Roadmap](#roadmap) for details and stretch goals.
 
 ---
 
@@ -215,11 +215,11 @@ flowchart LR
   - [x] `src/engine/ml_inference.py` & `src/engine/consumer.py`: ONNX Runtime inference + Redis Streams consumer
   - [x] `src/response/nftables.py`: `nftables` dynamic blocking with TTLs & whitelist protection
   - [x] `src/telemetry/ecs_logger.py` & `src/telemetry/metrics.py`: ECS logger and Prometheus exporter (`:9090`)
-- [ ] **Phase 4: Integration, Evaluation & Dashboards**
-  - [ ] End-to-end attack detection in the testbed
-  - [ ] Pre-built Grafana dashboards
-  - [ ] Benchmarks: throughput, inference latency, precision/recall/F1 per attack class
-  - [ ] CI pipeline (lint + tests)
+- [x] **Phase 4: Integration, Evaluation & Dashboards**
+  - [x] End-to-end attack detection test (`simulation/e2e-test.sh`, `make e2e-test`)
+  - [x] Pre-built Grafana dashboard (`configs/grafana/provisioning/dashboards/netsnitch-overview.json`)
+  - [x] Inference throughput & latency benchmark (`ml_pipeline/benchmark.py`, `make benchmark`)
+  - [x] GitHub Actions CI pipeline (`.github/workflows/ci.yml`)
 - [ ] **Stretch Goals**
   - [ ] eBPF/XDP kernel-space drop path
   - [ ] Single-process deployment mode for edge devices

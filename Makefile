@@ -7,7 +7,7 @@
         shell-sensor shell-attacker shell-victim \
         smoke-test trace capture \
         attack-sim attack-portscan attack-syn-flood attack-http-flood \
-        replay test ml-setup ml-demo
+        replay test ml-setup ml-demo benchmark e2e-test
 
 # Sources the sensor's discovered interface names inside the container
 SENSOR_NET_ENV := . /run/netsnitch/net.env
@@ -114,3 +114,9 @@ ml-demo: ## Run full ML pipeline on synthetic data (run 'make ml-setup' first)
 	$(PYTHON) -m ml_pipeline.preprocess --synthetic --output ml_pipeline/data
 	$(PYTHON) -m ml_pipeline.train_supervised --data-dir ml_pipeline/data --output ml_pipeline/models/supervised_flow.onnx
 	$(PYTHON) -m ml_pipeline.train_anomaly --data-dir ml_pipeline/data --output ml_pipeline/models/anomaly_flow.onnx
+
+benchmark: ## Benchmark detection engine throughput and per-flow latency
+	$(PYTHON) -m ml_pipeline.benchmark --n-flows 5000
+
+e2e-test: ## Run end-to-end integration test against the live testbed
+	@bash simulation/e2e-test.sh

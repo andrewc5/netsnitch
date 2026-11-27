@@ -1,0 +1,13 @@
+# NetSnitch — Grafana Dashboard Provisioning
+
+apiVersion: 1
+
+providers:
+  - name: "NetSnitch"
+    orgId: 1
+    folder: "NetSnitch"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards
